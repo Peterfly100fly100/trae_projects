@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科室管理系统 - 手机APP原型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 30px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-bar {
+            height: 44px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .nav-bar {
+            height: 56px;
+            background: #ffffff;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            height: 100%;
+            color: #9ca3af;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: #2563eb;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 登录页面 */
+        .login-header {
+            text-align: center;
+            padding: 40px 0 30px;
+        }
+
+        .login-header h1 {
+            color: #2563eb;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .login-header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .login-form {
+            padding: 0 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #374151;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .btn-primary {
+            width: 100%;
+            height: 44px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 16px;
+        }
+
+        .btn-primary:active {
+            opacity: 0.9;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .register-link a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        /* 日历组件 */
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .calendar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .calendar-nav {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            padding: 8px 0;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+            color: #374151;
+            position: relative;
+        }
+
+        .day-cell:hover {
+            background: #f3f4f6;
+        }
+
+        .day-cell.today {
+            background: #dbeafe;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        .day-cell.has-data {
+            background: #dbeafe;
+        }
+
+        .day-cell.has-data .day-overtime {
+            position: absolute;
+            bottom: 2px;
+            font-size: 10px;
+            color: #2563eb;
+        }
+
+        .day-cell.other-month {
+            color: #d1d5db;
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            width: 90%;
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* 加班时间选择 */
+        .time-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .time-option {
+            height: 48px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #374151;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .time-option:hover {
+            border-color: #2563eb;
+        }
+
+        .time-option.selected {
+            border-color: #2563eb;
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        /* 表单样式 */
+        .form-select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 0 12px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-textarea {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            resize: none;
+        }
+
+        /* 态势页面 */
+        .tab-bar {
+            display: flex;
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+
+        .tab-item {
+            flex: 1;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-item.active {
+            background: white;
+            color: #2563eb;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .user-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.on-duty {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-badge.trip {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-info {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* 权限管理 */
+        .admin-section {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .user-list {
+            list-style: none;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .user-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-detail-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .user-detail-role {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .action-btn.edit {
+            background: #dbeafe;
+        }
+
+        .action-btn.delete {
+            background: #fee2e2;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 12px;
+            padding: 16px;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* 消息提示 */
+        .toast {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: none;
+            z-index: 200;
+        }
+
+        .toast.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <div class="phone-screen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <span>9:41</span>
+                <span>科室管理</span>
+                <span>4G</span>
+            </div>
+
+            <!-- 内容区域 -->
+            <div class="content">
+                <!-- 登录页面 -->
+                <div id="page-login" class="page active">
+                    <div class="login-header">
+                        <h1>科室管理系统</h1>
+                        <p>请登录您的账户</p>
+                    </div>
+                    <div class="login-form">
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" id="login-username" placeholder="请输入用户名">
+                        </div>
+                        <div class="form-group">
+                            <label>密码</label>
+                            <input type="password" id="login-password" placeholder="请输入密码">
+                        </div>
+                        <button class="btn-primary" onclick="handleLogin()">登 录</button>
+                        <div class="register-link">
+                            还没有账户？<a href="#" onclick="showRegister()">立即注册</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 注册页面 -->
+                <div id="page-register" class="page">
+                    <div class="login-header">
+                        <h1>账户注册</h1>
+                        <p>创建您的账户</p>
+                    </div>
+                    <div class="login-form">
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" id="reg-username" placeholder="请输入用户名">
+                        </div>
+                        <div class="form-group">
+                            <label>真实姓名</label>
+                            <input type="text" id="reg-realname" placeholder="请输入真实姓名">
+                        </div>
+                        <div class="form-group">
+                            <label>密码</label>
+                            <input type="password" id="reg-password" placeholder="请输入密码">
+                        </div>
+                        <button class="btn-primary" onclick="handleRegister()">注 册</button>
+                        <div class="register-link">
+                            已有账户？<a href="#" onclick="showLogin()">立即登录</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 加班管理页面 -->
+                <div id="page-overtime" class="page">
+                    <div class="calendar-header">
+                        <div class="calendar-nav" onclick="prevMonth()">&#x2039;</div>
+                        <div class="calendar-title" id="overtime-calendar-title">2026年5月</div>
+                        <div class="calendar-nav" onclick="nextMonth()">&#x203A;</div>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div class="weekday">日</div>
+                        <div class="weekday">一</div>
+                        <div class="weekday">二</div>
+                        <div class="weekday">三</div>
+                        <div class="weekday">四</div>
+                        <div class="weekday">五</div>
+                        <div class="weekday">六</div>
+                    </div>
+                    <div class="calendar-days" id="overtime-calendar"></div>
+                </div>
+
+                <!-- 出差管理页面 -->
+                <div id="page-trip" class="page">
+                    <div class="calendar-header">
+                        <div class="calendar-nav" onclick="prevTripMonth()">&#x2039;</div>
+                        <div class="calendar-title" id="trip-calendar-title">2026年5月</div>
+                        <div class="calendar-nav" onclick="nextTripMonth()">&#x203A;</div>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <div class="weekday">日</div>
+                        <div class="weekday">一</div>
+                        <div class="weekday">二</div>
+                        <div class="weekday">三</div>
+                        <div class="weekday">四</div>
+                        <div class="weekday">五</div>
+                        <div class="weekday">六</div>
+                    </div>
+                    <div class="calendar-days" id="trip-calendar"></div>
+                </div>
+
+                <!-- 态势页面 -->
+                <div id="page-situation" class="page">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-on-duty">32</div>
+                            <div class="stat-label">在岗人数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="stat-trip">18</div>
+                            <div class="stat-label">出差人数</div>
+                        </div>
+                    </div>
+                    <div class="tab-bar">
+                        <div class="tab-item active" id="tab-trip" onclick="showTripSituation()">出差态势</div>
+                        <div class="tab-item" id="tab-overtime" onclick="showOvertimeSituation()">加班态势</div>
+                    </div>
+                    <div id="situation-content">
+                        <!-- 出差态势 -->
+                        <div id="trip-situation">
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">张三</span>
+                                    <span class="status-badge on-duty">在岗</span>
+                                </div>
+                                <div class="status-info">今日正常上班</div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">李四</span>
+                                    <span class="status-badge trip">出差</span>
+                                </div>
+                                <div class="status-info">出差地点：北京 | 预计3天</div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">王五</span>
+                                    <span class="status-badge trip">出差</span>
+                                </div>
+                                <div class="status-info">出差地点：上海 | 预计5天</div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">赵六</span>
+                                    <span class="status-badge on-duty">在岗</span>
+                                </div>
+                                <div class="status-info">今日正常上班</div>
+                            </div>
+                        </div>
+                        <!-- 加班态势 -->
+                        <div id="overtime-situation" style="display: none;">
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">张三</span>
+                                    <span class="status-badge" style="background: #dbeafe; color: #2563eb;">2小时</span>
+                                </div>
+                                <div class="status-info">今日加班</div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">李四</span>
+                                    <span class="status-badge" style="background: #dcfce7; color: #16a34a;">0小时</span>
+                                </div>
+                                <div class="status-info">正常下班</div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">王五</span>
+                                    <span class="status-badge" style="background: #dbeafe; color: #2563eb;">4小时</span>
+                                </div>
+                                <div class="status-info">今日加班</div>
+                            </div>
+                            <div class="status-card">
+                                <div class="status-card-header">
+                                    <span class="user-name">赵六</span>
+                                    <span class="status-badge" style="background: #dbeafe; color: #2563eb;">3小时</span>
+                                </div>
+                                <div class="status-info">今日加班</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 权限管理页面 -->
+                <div id="page-admin" class="page">
+                    <div class="admin-section">
+                        <div class="section-title">用户管理</div>
+                        <ul class="user-list">
+                            <li class="user-item">
+                                <div class="user-info">
+                                    <div class="user-avatar">张</div>
+                                    <div class="user-detail">
+                                        <div class="user-detail-name">张三</div>
+                                        <div class="user-detail-role">普通用户</div>
+                                    </div>
+                                </div>
+                                <div class="user-actions">
+                                    <div class="action-btn edit" onclick="editUser()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="action-btn delete" onclick="deleteUser()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+                                            <path d="M3 6h18"></path>
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="user-item">
+                                <div class="user-info">
+                                    <div class="user-avatar">李</div>
+                                    <div class="user-detail">
+                                        <div class="user-detail-name">李四</div>
+                                        <div class="user-detail-role">普通用户</div>
+                                    </div>
+                                </div>
+                                <div class="user-actions">
+                                    <div class="action-btn edit" onclick="editUser()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="action-btn delete" onclick="deleteUser()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2">
+                                            <path d="M3 6h18"></path>
+                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="admin-section">
+                        <div class="section-title">添加用户</div>
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" id="add-username" placeholder="请输入用户名">
+                        </div>
+                        <div class="form-group">
+                            <label>真实姓名</label>
+                            <input type="text" id="add-realname" placeholder="请输入真实姓名">
+                        </div>
+                        <div class="form-group">
+                            <label>初始密码</label>
+                            <input type="password" id="add-password" placeholder="请输入初始密码">
+                        </div>
+                        <button class="btn-primary" onclick="addUser()">添加用户</button>
+                    </div>
+                </div>
+
+                <!-- 预留功能页面 -->
+                <div id="page-info" class="page">
+                    <div style="text-align: center; padding: 100px 24px;">
+                        <div style="width: 80px; height: 80px; margin: 0 auto 24px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center;">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                        </div>
+                        <h3 style="color: #374151; margin-bottom: 8px;">重要信息</h3>
+                        <p style="color: #6b7280; font-size: 14px;">此功能正在开发中，敬请期待</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部导航栏 -->
+            <div class="nav-bar" id="nav-bar">
+                <div class="nav-item" id="nav-overtime" onclick="navigateTo('page-overtime')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>加班</span>
+                </div>
+                <div class="nav-item" id="nav-trip" onclick="navigateTo('page-trip')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 21h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span>出差</span>
+                </div>
+                <div class="nav-item" id="nav-situation" onclick="navigateTo('page-situation')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 20V10"></path>
+                        <path d="M21 20V4"></path>
+                        <path d="M15 20v-6"></path>
+                        <path d="M3 20h18"></path>
+                        <path d="M9 14l3-3 3 3"></path>
+                    </svg>
+                    <span>态势</span>
+                </div>
+                <div class="nav-item" id="nav-info" onclick="navigateTo('page-info')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>信息</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加班弹窗 -->
+        <div class="modal-overlay" id="overtime-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title" id="overtime-modal-title">选择加班时间</div>
+                    <div class="modal-close" onclick="closeOvertimeModal()">&times;</div>
+                </div>
+                <div class="time-options" id="time-options">
+                    <div class="time-option" onclick="selectOvertime(0)">0小时</div>
+                    <div class="time-option" onclick="selectOvertime(1)">1小时</div>
+                    <div class="time-option" onclick="selectOvertime(2)">2小时</div>
+                    <div class="time-option" onclick="selectOvertime(3)">3小时</div>
+                    <div class="time-option" onclick="selectOvertime(4)">4小时</div>
+                    <div class="time-option" onclick="selectOvertime(5)">5小时</div>
+                    <div class="time-option" onclick="selectOvertime(6)">6小时</div>
+                    <div class="time-option" onclick="selectOvertime(7)">7小时</div>
+                    <div class="time-option" onclick="selectOvertime(8)">8小时</div>
+                    <div class="time-option" onclick="selectOvertime(9)">9小时</div>
+                    <div class="time-option" onclick="selectOvertime(10)">10小时</div>
+                    <div class="time-option" onclick="selectOvertime(11)">11小时</div>
+                    <div class="time-option" onclick="selectOvertime(12)">12小时</div>
+                </div>
+                <button class="btn-primary" style="margin-top: 24px;" onclick="saveOvertime()">确认保存</button>
+            </div>
+        </div>
+
+        <!-- 出差弹窗 -->
+        <div class="modal-overlay" id="trip-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title">出差登记</div>
+                    <div class="modal-close" onclick="closeTripModal()">&times;</div>
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select class="form-select" id="trip-type">
+                        <option value="出差">出差</option>
+                        <option value="返回">返回</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>安排领导</label>
+                    <input type="text" id="trip-leader" placeholder="请输入安排领导姓名">
+                </div>
+                <div class="form-group">
+                    <label>预计天数</label>
+                    <input type="text" id="trip-days" placeholder="请输入预计天数">
+                </div>
+                <div class="form-group">
+                    <label>出差事项</label>
+                    <textarea class="form-textarea" id="trip-description" placeholder="请输入出差事项"></textarea>
+                </div>
+                <button class="btn-primary" style="margin-top: 24px;" onclick="saveTrip()">确认保存</button>
+            </div>
+        </div>
+
+        <!-- Toast提示 -->
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // 当前登录用户
+        let currentUser = null;
+        let selectedDate = null;
+        let selectedOvertime = 0;
+
+        // Mock数据
+        const mockUsers = [
+            { id: 1, username: 'admin', password: 'admin', realName: '系统管理员', isAdmin: true },
+            { id: 2, username: 'zhangsan', password: '123456', realName: '张三', isAdmin: false },
+            { id: 3, username: 'lisi', password: '123456', realName: '李四', isAdmin: false },
+        ];
+
+        const mockOvertimeData = {
+            '2026-05-15': 3,
+            '2026-05-20': 5,
+            '2026-05-25': 2,
+            '2026-05-30': 4,
+        };
+
+        const mockTripData = {
+            '2026-05-28': { type: '出差', leader: '王经理', days: 3, description: '参加技术培训' },
+            '2026-05-30': { type: '出差', leader: '李总', days: 5, description: '客户拜访' },
+        };
+
+        // 页面导航
+        function navigateTo(pageId) {
+            if (!currentUser) {
+                showToast('请先登录');
+                return;
+            }
+
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            
+            const navId = 'nav-' + pageId.replace('page-', '');
+            if (document.getElementById(navId)) {
+                document.getElementById(navId).classList.add('active');
+            }
+
+            // 管理员显示权限管理
+            if (currentUser.isAdmin) {
+                const adminNav = document.createElement('div');
+                adminNav.className = 'nav-item';
+                adminNav.id = 'nav-admin';
+                adminNav.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg><span>管理</span>`;
+                adminNav.onclick = () => navigateTo('page-admin');
+                if (!document.getElementById('nav-admin')) {
+                    document.getElementById('nav-bar').appendChild(adminNav);
+                }
+            }
+        }
+
+        // 显示登录页面
+        function showLogin() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-login').classList.add('active');
+            document.getElementById('nav-bar').style.display = 'none';
+        }
+
+        // 显示注册页面
+        function showRegister() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-register').classList.add('active');
+            document.getElementById('nav-bar').style.display = 'none';
+        }
+
+        // 登录处理
+        function handleLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            const user = mockUsers.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                showToast(`欢迎回来，${user.realName}`);
+                setTimeout(() => {
+                    document.getElementById('nav-bar').style.display = 'flex';
+                    navigateTo('page-overtime');
+                    renderOvertimeCalendar();
+                    renderTripCalendar();
+                }, 1500);
+            } else {
+                showToast('用户名或密码错误');
+            }
+        }
+
+        // 注册处理
+        function handleRegister() {
+            const username = document.getElementById('reg-username').value;
+            const realName = document.getElementById('reg-realname').value;
+            const password = document.getElementById('reg-password').value;
+
+            if (!username || !realName || !password) {
+                showToast('请填写完整信息');
+                return;
+            }
+
+            if (mockUsers.find(u => u.username === username)) {
+                showToast('用户名已存在');
+                return;
+            }
+
+            mockUsers.push({
+                id: mockUsers.length + 1,
+                username,
+                password,
+                realName,
+                isAdmin: false
+            });
+
+            showToast('注册成功，请登录');
+            setTimeout(() => showLogin(), 1500);
+        }
+
+        // 日历渲染
+        function renderCalendar(calendarId, titleId, data, isOvertime) {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            
+            document.getElementById(titleId).textContent = `${year}年${month + 1}月`;
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startWeekDay = firstDay.getDay();
+
+            let html = '';
+            
+            // 上月空白
+            for (let i = 0; i < startWeekDay; i++) {
+                html += '<div class="day-cell other-month"></div>';
+            }
+
+            // 本月日期
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const isToday = day === now.getDate();
+                const hasData = data[dateStr];
+                let overtimeHtml = '';
+                
+                if (hasData) {
+                    overtimeHtml = isOvertime ? `<span class="day-overtime">${hasData}h</span>` : '';
+                }
+
+                html += `
+                    <div class="day-cell ${isToday ? 'today' : ''} ${hasData ? 'has-data' : ''}" 
+                         onclick="${isOvertime ? 'openOvertimeModal' : 'openTripModal'}('${dateStr}', ${day})">
+                        ${day}
+                        ${overtimeHtml}
+                    </div>
+                `;
+            }
+
+            document.getElementById(calendarId).innerHTML = html;
+        }
+
+        function renderOvertimeCalendar() {
+            renderCalendar('overtime-calendar', 'overtime-calendar-title', mockOvertimeData, true);
+        }
+
+        function renderTripCalendar() {
+            renderCalendar('trip-calendar', 'trip-calendar-title', mockTripData, false);
+        }
+
+        // 加班弹窗
+        function openOvertimeModal(dateStr, day) {
+            selectedDate = dateStr;
+            selectedOvertime = mockOvertimeData[dateStr] || 0;
+            document.getElementById('overtime-modal-title').textContent = `${dateStr} 选择加班时间`;
+            
+            document.querySelectorAll('.time-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector(`.time-option:nth-child(${selectedOvertime + 1})`)?.classList.add('selected');
+            
+            document.getElementById('overtime-modal').classList.add('active');
+        }
+
+        function closeOvertimeModal() {
+            document.getElementById('overtime-modal').classList.remove('active');
+        }
+
+        function selectOvertime(hours) {
+            selectedOvertime = hours;
+            document.querySelectorAll('.time-option').forEach(opt => opt.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function saveOvertime() {
+            mockOvertimeData[selectedDate] = selectedOvertime;
+            closeOvertimeModal();
+            renderOvertimeCalendar();
+            showToast('加班记录已保存');
+        }
+
+        // 出差弹窗
+        function openTripModal(dateStr, day) {
+            selectedDate = dateStr;
+            const existingData = mockTripData[dateStr];
+            
+            document.getElementById('trip-type').value = existingData?.type || '出差';
+            document.getElementById('trip-leader').value = existingData?.leader || '';
+            document.getElementById('trip-days').value = existingData?.days || '';
+            document.getElementById('trip-description').value = existingData?.description || '';
+            
+            document.getElementById('trip-modal').classList.add('active');
+        }
+
+        function closeTripModal() {
+            document.getElementById('trip-modal').classList.remove('active');
+        }
+
+        function saveTrip() {
+            const type = document.getElementById('trip-type').value;
+            const leader = document.getElementById('trip-leader').value;
+            const days = document.getElementById('trip-days').value;
+            const description = document.getElementById('trip-description').value;
+
+            if (!leader || !days || !description) {
+                showToast('请填写完整信息');
+                return;
+            }
+
+            mockTripData[selectedDate] = { type, leader, days: parseInt(days), description };
+            closeTripModal();
+            renderTripCalendar();
+            showToast('出差记录已保存');
+        }
+
+        // 态势页面切换
+        function showTripSituation() {
+            document.getElementById('tab-trip').classList.add('active');
+            document.getElementById('tab-overtime').classList.remove('active');
+            document.getElementById('trip-situation').style.display = 'block';
+            document.getElementById('overtime-situation').style.display = 'none';
+        }
+
+        function showOvertimeSituation() {
+            document.getElementById('tab-overtime').classList.add('active');
+            document.getElementById('tab-trip').classList.remove('active');
+            document.getElementById('overtime-situation').style.display = 'block';
+            document.getElementById('trip-situation').style.display = 'none';
+        }
+
+        // 管理员功能
+        function addUser() {
+            const username = document.getElementById('add-username').value;
+            const realName = document.getElementById('add-realname').value;
+            const password = document.getElementById('add-password').value;
+
+            if (!username || !realName || !password) {
+                showToast('请填写完整信息');
+                return;
+            }
+
+            if (mockUsers.find(u => u.username === username)) {
+                showToast('用户名已存在');
+                return;
+            }
+
+            mockUsers.push({
+                id: mockUsers.length + 1,
+                username,
+                password,
+                realName,
+                isAdmin: false
+            });
+
+            showToast('用户添加成功');
+            document.getElementById('add-username').value = '';
+            document.getElementById('add-realname').value = '';
+            document.getElementById('add-password').value = '';
+        }
+
+        function editUser() {
+            showToast('编辑功能开发中');
+        }
+
+        function deleteUser() {
+            showToast('删除功能开发中');
+        }
+
+        // Toast提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // 月份切换（占位）
+        function prevMonth() { showToast('已到最早月份'); }
+        function nextMonth() { showToast('已到最新月份'); }
+        function prevTripMonth() { showToast('已到最早月份'); }
+        function nextTripMonth() { showToast('已到最新月份'); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科室管理系统 - API测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.success {
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+        
+        .result.error {
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+        
+        .result pre {
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            margin-top: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .api-url {
+            font-family: monospace;
+            font-size: 12px;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-top: 16px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 8px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #6b7280;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            border-color: #2563eb;
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .test-data {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+        
+        .test-data h4 {
+            font-size: 13px;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        
+        .test-data ul {
+            list-style: none;
+            font-size: 12px;
+            color: #6b7280;
+        }
+        
+        .test-data li {
+            padding: 4px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .test-data li:last-child {
+            border-bottom: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 科室管理系统</h1>
+            <p>API接口测试工具</p>
+        </div>
+        
+        <div class="content">
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('login')">登录测试</div>
+                <div class="tab" onclick="showTab('overtime')">加班管理</div>
+                <div class="tab" onclick="showTab('trip')">出差管理</div>
+                <div class="tab" onclick="showTab('situation')">态势显示</div>
+            </div>
+            
+            <!-- 登录测试 -->
+            <div id="login" class="tab-content active">
+                <div class="form-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" placeholder="请输入用户名" value="admin">
+                </div>
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" placeholder="请输入密码" value="admin">
+                </div>
+                <button class="btn" onclick="login()">
+                    <span id="login-btn-text">登录</span>
+                    <span id="login-loading" class="loading" style="display:none"></span>
+                </button>
+                
+                <div class="test-data">
+                    <h4>测试账户：</h4>
+                    <ul>
+                        <li>👑 admin / admin (管理员)</li>
+                        <li>👤 zhangsan / 123456 (普通用户)</li>
+                        <li>👤 lisi / 123456 (普通用户)</li>
+                        <li>👤 wangwu / 123456 (出差中)</li>
+                        <li>👤 zhaoliu / 123456 (在岗)</li>
+                        <li>👤 sunqi / 123456 (在岗)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 加班管理测试 -->
+            <div id="overtime" class="tab-content">
+                <div class="form-group">
+                    <label for="ot-userid">用户ID</label>
+                    <input type="number" id="ot-userid" placeholder="用户ID" value="2">
+                </div>
+                <div class="form-group">
+                    <label for="ot-date">日期</label>
+                    <input type="date" id="ot-date" value="2026-06-01">
+                </div>
+                <div class="form-group">
+                    <label for="ot-hours">加班小时数 (0-12)</label>
+                    <input type="number" id="ot-hours" placeholder="0-12" value="3">
+                </div>
+                <button class="btn" onclick="saveOvertime()">保存加班记录</button>
+                <button class="btn" onclick="getOvertime()" style="margin-top: 8px;">查询加班记录</button>
+            </div>
+            
+            <!-- 出差管理测试 -->
+            <div id="trip" class="tab-content">
+                <div class="form-group">
+                    <label for="trip-userid">用户ID</label>
+                    <input type="number" id="trip-userid" placeholder="用户ID" value="2">
+                </div>
+                <div class="form-group">
+                    <label for="trip-date">日期</label>
+                    <input type="date" id="trip-date" value="2026-06-01">
+                </div>
+                <div class="form-group">
+                    <label for="trip-type">类型</label>
+                    <select id="trip-type">
+                        <option value="出差">出差</option>
+                        <option value="返回">返回</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="trip-leader">领导</label>
+                    <input type="text" id="trip-leader" placeholder="领导姓名" value="李经理">
+                </div>
+                <div class="form-group">
+                    <label for="trip-days">天数</label>
+                    <input type="number" id="trip-days" placeholder="预计天数" value="3">
+                </div>
+                <div class="form-group">
+                    <label for="trip-desc">事项</label>
+                    <input type="text" id="trip-desc" placeholder="出差事项" value="参加培训">
+                </div>
+                <button class="btn" onclick="saveTrip()">保存出差记录</button>
+                <button class="btn" onclick="getTrip()" style="margin-top: 8px;">查询出差记录</button>
+            </div>
+            
+            <!-- 态势显示测试 -->
+            <div id="situation" class="tab-content">
+                <button class="btn" onclick="getSituation()">获取今日态势</button>
+            </div>
+            
+            <div id="result" class="result">
+                <strong id="result-title">结果：</strong>
+                <pre id="result-content"></pre>
+            </div>
+            
+            <div class="api-url">API地址: <span id="api-url">http://localhost:8080/api</span></div>
+        </div>
+    </div>
+
+    <script>
+        let token = '';
+        
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[onclick="showTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        function showResult(success, title, content) {
+            const result = document.getElementById('result');
+            const resultTitle = document.getElementById('result-title');
+            const resultContent = document.getElementById('result-content');
+            
+            result.className = 'result ' + (success ? 'success' : 'error');
+            resultTitle.textContent = title;
+            resultContent.textContent = content;
+            result.style.display = 'block';
+        }
+        
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            document.getElementById('login-btn-text').style.display = 'none';
+            document.getElementById('login-loading').style.display = 'inline-block';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    token = data.data.token;
+                    showResult(true, '✅ 登录成功！', JSON.stringify(data, null, 2));
+                } else {
+                    showResult(false, '❌ 登录失败', JSON.stringify(data, null, 2));
+                }
+            } catch (error) {
+                showResult(false, '❌ 请求失败', '错误: ' + error.message);
+            } finally {
+                document.getElementById('login-btn-text').style.display = 'inline';
+                document.getElementById('login-loading').style.display = 'none';
+            }
+        }
+        
+        async function saveOvertime() {
+            if (!token) {
+                showResult(false, '❌ 请先登录', '请在登录测试页面登录获取token');
+                return;
+            }
+            
+            const userId = document.getElementById('ot-userid').value;
+            const date = document.getElementById('ot-date').value;
+            const hours = document.getElementById('ot-hours').value;
+            
+            try {
+                const response = await fetch('/api/overtime', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ userId, date, hours })
+                });
+                
+                const data = await response.json();
+                showResult(data.code === 200, data.code === 200 ? '✅ 保存成功' : '❌ 保存失败', JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult(false, '❌ 请求失败', '错误: ' + error.message);
+            }
+        }
+        
+        async function getOvertime() {
+            if (!token) {
+                showResult(false, '❌ 请先登录', '请在登录测试页面登录获取token');
+                return;
+            }
+            
+            const userId = document.getElementById('ot-userid').value;
+            
+            try {
+                const response = await fetch(`/api/overtime/user/${userId}`, {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                
+                const data = await response.json();
+                showResult(data.code === 200, data.code === 200 ? '✅ 查询成功' : '❌ 查询失败', JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult(false, '❌ 请求失败', '错误: ' + error.message);
+            }
+        }
+        
+        async function saveTrip() {
+            if (!token) {
+                showResult(false, '❌ 请先登录', '请在登录测试页面登录获取token');
+                return;
+            }
+            
+            const userId = document.getElementById('trip-userid').value;
+            const date = document.getElementById('trip-date').value;
+            const type = document.getElementById('trip-type').value;
+            const leader = document.getElementById('trip-leader').value;
+            const days = document.getElementById('trip-days').value;
+            const description = document.getElementById('trip-desc').value;
+            
+            try {
+                const response = await fetch('/api/trip', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ userId, date, type, leader, days, description })
+                });
+                
+                const data = await response.json();
+                showResult(data.code === 200, data.code === 200 ? '✅ 保存成功' : '❌ 保存失败', JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult(false, '❌ 请求失败', '错误: ' + error.message);
+            }
+        }
+        
+        async function getTrip() {
+            if (!token) {
+                showResult(false, '❌ 请先登录', '请在登录测试页面登录获取token');
+                return;
+            }
+            
+            const userId = document.getElementById('trip-userid').value;
+            
+            try {
+                const response = await fetch(`/api/trip/user/${userId}`, {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                
+                const data = await response.json();
+                showResult(data.code === 200, data.code === 200 ? '✅ 查询成功' : '❌ 查询失败', JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult(false, '❌ 请求失败', '错误: ' + error.message);
+            }
+        }
+        
+        async function getSituation() {
+            if (!token) {
+                showResult(false, '❌ 请先登录', '请在登录测试页面登录获取token');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/situation/today', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                
+                const data = await response.json();
+                showResult(data.code === 200, data.code === 200 ? '✅ 查询成功' : '❌ 查询失败', JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult(false, '❌ 请求失败', '错误: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

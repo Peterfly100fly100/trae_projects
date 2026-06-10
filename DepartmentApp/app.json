@@ -1,0 +1,11 @@
+{
+  "name": "DepartmentApp",
+  "displayName": "科室管理系统",
+  "version": "1.0.0",
+  "description": "科室管理服务及手机端应用",
+  "android": {
+    "package": "com.department.app",
+    "versionCode": 1,
+    "permissions": []
+  }
+}
